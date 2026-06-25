@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Penjana OPR</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col max-w-md mx-auto shadow-2xl relative border-x border-slate-100">
+
+    <!-- Header -->
+    <header class="bg-indigo-600 text-white p-4 sticky top-0 z-50 rounded-b-2xl shadow-md">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="bg-white/20 p-2 rounded-xl">
+                    <i data-lucide="file-text" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold leading-none">Penjana OPR</h1>
+                    <span class="text-xs text-indigo-200">Borang Digital Mudah Alih</span>
+                </div>
+            </div>
+            <button onclick="bukaTab('tetapan')" class="p-2 hover:bg-white/10 rounded-full transition-colors relative">
+                <i data-lucide="settings" class="w-6 h-6"></i>
+                <span id="badge-tetapan" class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full"></span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 overflow-y-auto p-4 pb-24 space-y-6 hide-scrollbar">
+        
+        <!-- Notifikasi Kustom -->
+        <div id="notifikasi" class="hidden transform transition-all duration-300 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl flex items-start space-x-3 shadow-sm">
+            <i data-lucide="check-circle" id="notif-icon" class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5"></i>
+            <div class="flex-1">
+                <p id="notifikasi-mesej" class="text-sm font-medium"></p>
+            </div>
+            <button onclick="tutupNotifikasi()" class="text-slate-400 hover:text-slate-600">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- TAB 1: UTAMA (BORANG JANA OPR) -->
+        <section id="tab-utama" class="tab-kandungan space-y-4">
+            
+            <!-- Alert Status Integrasi -->
+            <div id="status-api-alert" class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center space-x-3">
+                <div class="p-2 bg-amber-100 text-amber-800 rounded-lg">
+                    <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+                </div>
+                <div class="flex-1">
+                    <h4 class="text-xs font-semibold text-amber-900">Deployment ID Diperlukan</h4>
+                    <p class="text-[11px] text-amber-700" id="status-api-teks">Sila masukkan Deployment ID anda di tab Tetapan terlebih dahulu.</p>
+                </div>
+            </div>
+
+            <!-- Borang Input OPR -->
+            <div class="bg-white rounded-3xl p-5 border border-slate-100 shadow-sm space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-slate-800 flex items-center space-x-2">
+                        <span class="w-2.5 h-2.5 bg-indigo-600 rounded-full"></span>
+                        <span>Maklumat Laporan OPR</span>
+                    </h3>
+                </div>
+
+                <form id="borang-opr" onsubmit="janaOPR(event)" class="space-y-4">
+                    
+                    <!-- Nama Guru & Emel -->
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Nama Guru</label>
+                            <input type="text" id="namaGuru" required placeholder="Nama penuh guru" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Emel Guru</label>
+                            <input type="email" id="emelGuru" required placeholder="contoh@gmail.com" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Jawatan & Sekolah -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Jawatan</label>
+                            <input type="text" id="jawatan" required placeholder="Contoh: KP RBT" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Sekolah</label>
+                            <input type="text" id="sekolah" required placeholder="Nama sekolah" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Tajuk Program -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Tajuk Program</label>
+                        <input type="text" id="tajukProgram" required placeholder="Nama aktiviti/program" 
+                            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                    </div>
+
+                    <!-- Tarikh & Tempat -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Tarikh Program</label>
+                            <input type="text" id="tarikhProgram" required placeholder="Contoh: 25 Jun 2026" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Tempat Program</label>
+                            <input type="text" id="tempatProgram" required placeholder="Lokasi program" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Sasaran & Bilangan Peserta -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Sasaran Peserta</label>
+                            <input type="text" id="sasaranPeserta" required placeholder="Contoh: Murid Tahun 6" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Bilangan Peserta</label>
+                            <input type="text" id="bilanganPeserta" required placeholder="Contoh: 80 orang" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Objektif -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Objektif Program</label>
+                        <textarea id="objektif" required rows="2" placeholder="Nyatakan objektif program..." 
+                            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"></textarea>
+                    </div>
+
+                    <!-- Ringkasan Alur Kerja -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Ringkasan Laporan</label>
+                        <textarea id="ringkasan" required rows="3" placeholder="Jelaskan ringkasan perjalanan program..." 
+                            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"></textarea>
+                    </div>
+
+                    <!-- Impak Program -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Impak Program</label>
+                        <textarea id="impak" required rows="2" placeholder="Kesan positif daripada program..." 
+                            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all"></textarea>
+                    </div>
+
+                    <!-- Cabaran & Cadangan Penambahbaikan -->
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Cabaran</label>
+                            <input type="text" id="cabaran" required placeholder="Isu atau cabaran utama" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1">Cadangan Penambahbaikan</label>
+                            <input type="text" id="cadangan" required placeholder="Langkah mengatasi" 
+                                class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                        </div>
+                    </div>
+
+                    <!-- Pautan Eviden Gambar -->
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Pautan Eviden / Gambar (Drive)</label>
+                        <input type="url" id="eviden" required placeholder="https://drive.google.com/..." 
+                            class="w-full px-3 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white transition-all">
+                    </div>
+
+                    <!-- Butang Jana -->
+                    <button type="submit" id="btn-jana" class="w-full py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-lg shadow-indigo-100 flex items-center justify-center space-x-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="play" class="w-4 h-4"></i>
+                        <span>Jana & Hantar OPR</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- TAB 2: SEJARAH -->
+        <section id="tab-sejarah" class="tab-kandungan hidden space-y-4">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-slate-800 text-lg flex items-center space-x-2">
+                    <i data-lucide="history" class="w-5 h-5 text-indigo-600"></i>
+                    <span>Sejarah Penjanaan</span>
+                </h3>
+                <button onclick="padamSejarah()" class="text-xs text-rose-600 hover:text-rose-800 flex items-center space-x-1">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span>Padam Semua</span>
+                </button>
+            </div>
+
+            <div id="senarai-sejarah" class="space-y-3">
+                <!-- Diisi dinamik oleh JS -->
+            </div>
+        </section>
+
+        <!-- TAB 3: TETAPAN -->
+        <section id="tab-tetapan" class="tab-kandungan hidden space-y-4">
+            <h3 class="font-bold text-slate-800 text-lg flex items-center space-x-2">
+                <i data-lucide="sliders" class="w-5 h-5 text-indigo-600"></i>
+                <span>Tetapan Sambungan</span>
+            </h3>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm space-y-4">
+                <div class="space-y-1">
+                    <h4 class="text-sm font-semibold text-slate-700">Penyelarasan Google Apps Script</h4>
+                    <p class="text-xs text-slate-400">Masukkan Deployment ID anda supaya data borang dihantar ke Drive anda secara terus.</p>
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-500 mb-1">Deployment ID</label>
+                        <input type="text" id="deployment-id-input" placeholder="Masukkan ID Penyebaran anda"
+                            class="w-full px-3 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white font-mono transition-all">
+                    </div>
+
+                    <button onclick="simpanTetapan()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold rounded-xl flex items-center justify-center space-x-2 transition-all active:scale-[0.98]">
+                        <i data-lucide="save" class="w-4 h-4"></i>
+                        <span>Simpan ID</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Mod Simulasi / Demo -->
+            <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm flex justify-between items-center">
+                <div>
+                    <h4 class="text-sm font-semibold text-slate-700">Mod Simulasi / Demo</h4>
+                    <p class="text-[11px] text-slate-400">Gunakan mod ini untuk mencuba aplikasi tanpa internet.</p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="mod-demo" class="sr-only peer" checked>
+                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                </label>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bg-white border-t border-slate-100 py-2.5 px-6 fixed bottom-0 left-0 right-0 max-w-md mx-auto rounded-t-3xl shadow-[0_-4px_16px_rgba(0,0,0,0.04)] flex justify-between items-center z-50">
+        <button onclick="bukaTab('utama')" id="nav-utama" class="nav-btn flex flex-col items-center space-y-1 text-indigo-600 transition-colors">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Borang</span>
+        </button>
+        <button onclick="bukaTab('sejarah')" id="nav-sejarah" class="nav-btn flex flex-col items-center space-y-1 text-slate-400 hover:text-indigo-600 transition-colors">
+            <i data-lucide="history" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Rekod</span>
+        </button>
+        <button onclick="bukaTab('tetapan')" id="nav-tetapan" class="nav-btn flex flex-col items-center space-y-1 text-slate-400 hover:text-indigo-600 transition-colors">
+            <i data-lucide="sliders" class="w-5 h-5"></i>
+            <span class="text-[10px] font-semibold">Tetapan</span>
+        </button>
+    </nav>
+
+    <!-- Modal Spinner Loading -->
+    <div id="modal-proses" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center space-y-4 shadow-2xl">
+            <div class="relative w-16 h-16 mx-auto">
+                <div class="absolute inset-0 rounded-full border-4 border-indigo-100"></div>
+                <div class="absolute inset-0 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin"></div>
+            </div>
+            <div>
+                <h4 class="font-bold text-slate-800">Menjana Laporan</h4>
+                <p class="text-xs text-slate-400 mt-1">Sistem sedang menghantar data ke Google Apps Script dan menjana PDF di Drive...</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- JS Logic -->
+    <script>
+        let localDeploymentId = localStorage.getItem('opr_deployment_id') || '';
+        let sejarahOPR = JSON.parse(localStorage.getItem('opr_sejarah')) || [];
+
+        window.onload = function() {
+            lucide.createIcons();
+            
+            if (localDeploymentId) {
+                document.getElementById('deployment-id-input').value = localDeploymentId;
+                document.getElementById('mod-demo').checked = false;
+            }
+            
+            renderSejarah();
+            semakStatusIntegrasi();
+        };
+
+        function bukaTab(tabNama) {
+            document.querySelectorAll('.tab-kandungan').forEach(el => el.classList.add('hidden'));
+            document.getElementById(`tab-${tabNama}`).classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-indigo-600');
+                btn.classList.add('text-slate-400');
+            });
+            document.getElementById(`nav-${tabNama}`).classList.remove('text-slate-400');
+            document.getElementById(`nav-${tabNama}`).classList.add('text-indigo-600');
+        }
+
+        function simpanTetapan() {
+            const idInput = document.getElementById('deployment-id-input').value.trim();
+            if (!idInput) {
+                paparNotifikasi("Sila masukkan Deployment ID yang sah!", "rose");
+                return;
+            }
+            localStorage.setItem('opr_deployment_id', idInput);
+            localDeploymentId = idInput;
+            document.getElementById('mod-demo').checked = false;
+            
+            paparNotifikasi("ID Penyebaran berjaya disimpan!", "emerald");
+            semakStatusIntegrasi();
+            bukaTab('utama');
+        }
+
+        function semakStatusIntegrasi() {
+            const statusAlert = document.getElementById('status-api-alert');
+            const statusTeks = document.getElementById('status-api-teks');
+            const badgeTetapan = document.getElementById('badge-tetapan');
+
+            if (!localDeploymentId) {
+                statusAlert.className = "bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center space-x-3";
+                statusTeks.innerText = "Deployment ID tiada. Sila layari tab tetapan untuk menyambung sistem.";
+                badgeTetapan.classList.remove('hidden');
+            } else {
+                statusAlert.className = "bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-center space-x-3";
+                statusTeks.innerHTML = `Terhubung dengan ID: <span class="font-mono text-[10px] bg-emerald-100 px-1 py-0.5 rounded">${localDeploymentId.substring(0, 12)}...</span>`;
+                badgeTetapan.classList.add('hidden');
+            }
+        }
+
+        function paparNotifikasi(mesej, jenis = "emerald") {
+            const notif = document.getElementById('notifikasi');
+            const notifMesej = document.getElementById('notifikasi-mesej');
+            
+            notifMesej.innerText = mesej;
+            
+            if (jenis === "emerald") {
+                notif.className = "bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-xl flex items-start space-x-3 shadow-sm";
+            } else if (jenis === "rose") {
+                notif.className = "bg-rose-50 border border-rose-200 text-rose-800 p-4 rounded-xl flex items-start space-x-3 shadow-sm";
+            } else {
+                notif.className = "bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-xl flex items-start space-x-3 shadow-sm";
+            }
+
+            notif.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+
+            setTimeout(() => { tutupNotifikasi(); }, 5000);
+        }
+
+        function tutupNotifikasi() {
+            document.getElementById('notifikasi').classList.add('hidden');
+        }
+
+        async function janaOPR(event) {
+            event.preventDefault();
+
+            if (!localDeploymentId && !document.getElementById('mod-demo').checked) {
+                paparNotifikasi("Sila isi Deployment ID anda terlebih dahulu di menu Tetapan!", "rose");
+                bukaTab('tetapan');
+                return;
+            }
+
+            const dataOPR = {
+                namaGuru: document.getElementById('namaGuru').value,
+                emelGuru: document.getElementById('emelGuru').value,
+                jawatan: document.getElementById('jawatan').value,
+                sekolah: document.getElementById('sekolah').value,
+                tajukProgram: document.getElementById('tajukProgram').value,
+                tarikhProgram: document.getElementById('tarikhProgram').value,
+                tempatProgram: document.getElementById('tempatProgram').value,
+                sasaranPeserta: document.getElementById('sasaranPeserta').value,
+                bilanganPeserta: document.getElementById('bilanganPeserta').value,
+                objektif: document.getElementById('objektif').value,
+                ringkasan: document.getElementById('ringkasan').value,
+                impak: document.getElementById('impak').value,
+                cabaran: document.getElementById('cabaran').value,
+                cadangan: document.getElementById('cadangan').value,
+                eviden: document.getElementById('eviden').value,
+                tarikh_dijana: new Date().toLocaleDateString('ms-MY')
+            };
+
+            document.getElementById('modal-proses').classList.remove('hidden');
+
+            const modDemo = document.getElementById('mod-demo').checked;
+
+            if (modDemo) {
+                setTimeout(() => {
+                    document.getElementById('modal-proses').classList.add('hidden');
+                    simpanKeSejarah(dataOPR);
+                    paparNotifikasi(`[Simulasi] OPR '${dataOPR.tajukProgram}' Berjaya Dijana! Semak e-mel contoh.`, "emerald");
+                    document.getElementById('borang-opr').reset();
+                }, 1500);
+            } else {
+                const urlWebApp = `https://script.google.com/macros/s/${localDeploymentId}/exec`;
+
+                try {
+                    // Menggunakan fetch dengan mod 'no-cors' agar tidak terhalang isu sekatan CORS pelayar
+                    await fetch(urlWebApp, {
+                        method: 'POST',
+                        mode: 'no-cors',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(dataOPR)
+                    });
+
+                    document.getElementById('modal-proses').classList.add('hidden');
+                    simpanKeSejarah(dataOPR);
+                    paparNotifikasi(`OPR '${dataOPR.tajukProgram}' berjaya dihantar ke Google Drive & e-mel anda!`, "emerald");
+                    document.getElementById('borang-opr').reset();
+
+                } catch (error) {
+                    document.getElementById('modal-proses').classList.add('hidden');
+                    paparNotifikasi("Gagal menghubungi Google Apps Script: " + error.message, "rose");
+                }
+            }
+        }
+
+        function simpanKeSejarah(item) {
+            sejarahOPR.unshift(item);
+            localStorage.setItem('opr_sejarah', JSON.stringify(sejarahOPR));
+            renderSejarah();
+        }
+
+        function renderSejarah() {
+            const container = document.getElementById('senarai-sejarah');
+            if (sejarahOPR.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm text-center text-slate-400 space-y-2">
+                        <i data-lucide="folder-open" class="w-8 h-8 mx-auto text-slate-300"></i>
+                        <p class="text-xs">Tiada sejarah penjanaan OPR lagi.</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            let html = "";
+            sejarahOPR.forEach((item, indeks) => {
+                html += `
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[9px] font-bold text-indigo-600 block uppercase tracking-wider">${item.sekolah}</span>
+                                <h4 class="font-bold text-slate-700 text-sm mt-0.5">${item.tajukProgram}</h4>
+                            </div>
+                            <span class="text-[9px] px-2 py-0.5 rounded-full font-bold bg-indigo-50 text-indigo-700">Dijana</span>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-2 text-xs text-slate-400 border-t border-slate-50 pt-2">
+                            <div>
+                                <span class="block text-[8px] uppercase font-bold text-slate-300">Penyedia (Guru)</span>
+                                <span class="font-medium text-slate-600">${item.namaGuru}</span>
+                            </div>
+                            <div>
+                                <span class="block text-[8px] uppercase font-bold text-slate-300">Tarikh Program</span>
+                                <span class="font-medium text-slate-600">${item.tarikhProgram}</span>
+                            </div>
+                        </div>
+
+                        <div class="text-[11px] text-slate-500 bg-slate-50 p-2 rounded-lg italic">
+                            "${item.ringkasan.substring(0, 80)}..."
+                        </div>
+
+                        <div class="flex justify-between items-center text-[10px] text-slate-300 pt-1">
+                            <span>Rekod Peranti: ${item.tarikh_dijana}</span>
+                            <button onclick="kongsiLaporan(${indeks})" class="text-indigo-600 hover:text-indigo-800 flex items-center space-x-0.5 font-semibold">
+                                <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+                                <span>Kongsi</span>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+            lucide.createIcons();
+        }
+
+        function padamSejarah() {
+            if (confirm("Adakah anda pasti mahu memadamkan semua sejarah penjanaan di peranti ini?")) {
+                sejarahOPR = [];
+                localStorage.removeItem('opr_sejarah');
+                renderSejarah();
+                paparNotifikasi("Sejarah penjanaan berjaya dikosongkan.", "rose");
+            }
+        }
+
+        function kongsiLaporan(indeks) {
+            const item = sejarahOPR[indeks];
+            const teksKongsi = `Laporan OPR: ${item.tajukProgram}\nSekolah: ${item.sekolah}\nPIC: ${item.namaGuru}\nTarikh: ${item.tarikhProgram}\nRingkasan: ${item.ringkasan}`;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Laporan OPR',
+                    text: teksKongsi
+                }).catch(console.error);
+            } else {
+                const el = document.createElement('textarea');
+                el.value = teksKongsi;
+                document.body.appendChild(el);
+                el.select();
+                document.execCommand('copy');
+                document.body.removeChild(el);
+                paparNotifikasi("Teks laporan berjaya disalin!", "emerald");
+            }
+        }
+    </script>
+</body>
+</html>
